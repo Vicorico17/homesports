@@ -18,6 +18,7 @@ import "./play.css";
 import "./match-preview.css";
 import "./match-information.css";
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import { siteOrigin } from "@/lib/agent-access";
 import { serializeJsonLd, websiteStructuredData } from "@/lib/site-discovery";
 import { Analytics } from "@vercel/analytics/next";
@@ -38,5 +39,30 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#101110" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><head><link rel="alternate" type="text/plain" href="/llms.txt" title="AI agent discovery" /><link rel="describedby" type="text/markdown" href="/agents/index.md" /><link rel="service-desc" type="application/json" href="/api/agent/openapi" /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteStructuredData()) }} /></head><body>{children}<Analytics /><footer className="legal-footer">HomeSports is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc. <span><a href="/privacy">Privacy</a><a href="/agents">For agents</a><a href="https://github.com/Vicorico17/homesports/issues">Support</a></span></footer></body></html>;
+  return (
+    <html lang="en">
+      <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="AI agent discovery" />
+        <link rel="describedby" type="text/markdown" href="/agents/index.md" />
+        <link rel="service-desc" type="application/json" href="/api/agent/openapi" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteStructuredData()) }} />
+      </head>
+      <body>
+        {children}
+        <Analytics />
+        <footer className="legal-footer">
+          <div className="grid-attribution">
+            <a className="grid-attribution-link" href="https://grid.gg/riot-open-access/">
+              {/* GRID's original wordmark from the Riot Games Open Access landing page. */}
+              <Image src="/brands/grid-open-access.png" width={600} height={378} unoptimized alt="" />
+              Official Riot Esports Data powered by GRID
+            </a>
+            <p>For enhanced match statistics where coverage is available.</p>
+          </div>
+          <p>HomeSports is not endorsed or sponsored by Riot Games or GRID and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+          <nav aria-label="Footer"><a href="/privacy">Privacy</a><a href="/agents">For agents</a><a href="https://github.com/Vicorico17/homesports/issues">Support</a></nav>
+        </footer>
+      </body>
+    </html>
+  );
 }

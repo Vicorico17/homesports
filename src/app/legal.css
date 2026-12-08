@@ -7,7 +7,23 @@
   line-height: 1.5;
   border-top: 1px solid var(--line);
 }
-.legal-footer span { white-space:nowrap; }.legal-footer a { color:var(--dim); margin-left:8px; }.legal-footer a:hover { color:var(--lime); }
+.legal-footer > p { margin: 0 0 8px; }
+.legal-footer nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.legal-footer a { color: var(--dim); }
+.legal-footer a:hover { color: var(--lime); }
+.grid-attribution { margin: 0 0 16px; }
+.legal-footer .grid-attribution-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ecece6;
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.grid-attribution-link:hover { text-decoration: underline; }
+.grid-attribution-link img { width: 44px; height: auto; flex: none; }
+.grid-attribution p { font-size: 12px; margin: 5px 0 0; }
 .privacy-copy { max-width:680px; color:#b8b7ae; line-height:1.7; }.privacy-copy p { margin:0 0 18px; }
 .privacy-copy a, .status-page a { color:var(--lime); }
 .status-page { max-width:760px; min-height:70vh; margin:0 auto; padding:clamp(64px,12vw,140px) 32px; }
