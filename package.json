@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --experimental-strip-types --test src/lib/*.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts worker/*.test.mjs",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "test:cache": "node scripts/test-production-cache.mjs",

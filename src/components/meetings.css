@@ -1,0 +1,10 @@
+.meetings { margin:24px 0; border:1px solid var(--line); background:var(--surface); padding:clamp(14px,3vw,24px); border-radius:12px; }
+.meetings h2 { font-size:22px; letter-spacing:-.6px; margin-bottom:12px; }
+.meetings summary { cursor:pointer; color:var(--lime); font-size:14px; padding:8px 0; }
+.meetings p,.meetings time { color:var(--dim); font-size:12px; line-height:1.55; }
+.meetings time { display:block; }
+.meetings a,.meetings-record { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; color:var(--ink); text-decoration:none; font-size:13px; }
+.meetings a:hover,.meetings strong { color:var(--lime); }
+.meetings-record { font-size:16px; font-weight:bold; margin-top:12px; }
+.meetings-record strong { font-size:22px; }
+.meetings span:last-child { text-align:right; }

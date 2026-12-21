@@ -9,7 +9,7 @@ export type MatchGroup = { matches: PandaMatch[]; status: MatchStatus; sourceDat
 export async function loadMatchPages(game: Game, request: PageRequest) {
   let complete = true;
   async function page(path: string, status: MatchStatus, number: number): Promise<MatchGroup> {
-    const sort = path === "past" ? "-begin_at" : "begin_at";
+    const sort = path === "past" ? "-scheduled_at" : "begin_at";
     // Keep live scores and newly completed results fresh; older history and
     // advance schedules do not need an identical once-per-minute budget.
     const revalidate = path === "upcoming" ? 300 : path === "past" && number > 1 ? 600 : 60;

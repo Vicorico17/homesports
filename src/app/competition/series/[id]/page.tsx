@@ -1,3 +1,4 @@
+import { StandingTools } from "@/components/standing-tools";
 import { panda } from "@/lib/pandascore";
 import { notFound } from "next/navigation";
 import { PlayoffBracket } from "@/components/playoff-bracket";
@@ -64,7 +65,7 @@ export default async function SeriesCompetitionPage({ params }: { params: Promis
     <section className="competition-section"><h2>Live now</h2>{schedule.live.length ? <CompetitionMatchList matches={schedule.live} /> : <p className="empty">No matches are live in this season right now.</p>}</section>
     <section className="competition-section"><h2>Upcoming matches</h2>{schedule.upcoming.length ? <CompetitionMatchList matches={schedule.upcoming.slice(0, 20)} /> : <p className="empty">No upcoming fixtures are published yet.</p>}</section>
 
-    <section className="competition-section"><h2>Leaderboard</h2>{standings.length ? <div className="standings"><div className="standing-row heading"><span>#</span><span>TEAM</span><span>W–L</span><span>POINTS</span><span>FORM</span></div>{standings.map((row) => <div className="standing-row" key={row.Team ?? row.rank}><span>{row.rank}</span><span className="standing-team">{row.team?.imageUrl ? <img src={row.team.imageUrl} alt="" /> : <i>{row.Team?.slice(0, 1)}</i>}{row.team?.id ? <Link href={`/teams/${row.team.id}`}>{row.Team}</Link> : <span>{row.Team ?? "Unknown team"}</span>}</span><b>{numericStat(row.WinSeries) ?? "—"}–{numericStat(row.LossSeries) ?? "—"}</b><span>{row.Points ?? "—"}</span><span /></div>)}</div> : <p className="empty">No verified standings are available for this season yet.</p>}</section>
+    <section className="competition-section"><h2>Leaderboard</h2>{standings.length ? <StandingTools names={standings.map(r=>r.Team)}><div className="standing-row heading"><span>#</span><span>TEAM</span><span>W–L</span><span>POINTS</span><span>FORM</span></div>{standings.map((row) => <div className="standing-row" key={row.Team ?? row.rank}><span>{row.rank}</span><span className="standing-team">{row.team?.imageUrl ? <img src={row.team.imageUrl} alt="" /> : <i>{row.Team?.slice(0, 1)}</i>}{row.team?.id ? <Link href={`/teams/${row.team.id}`}>{row.Team}</Link> : <span>{row.Team ?? "Unknown team"}</span>}</span><b>{numericStat(row.WinSeries) ?? "—"}–{numericStat(row.LossSeries) ?? "—"}</b><span>{row.Points ?? "—"}</span><span /></div>)}</StandingTools> : <p className="empty">No verified standings are available for this season yet.</p>}</section>
 
     <section className="competition-section"><h2>Recent results</h2>{schedule.results.length ? <CompetitionMatchList matches={schedule.results.slice(0, 20)} /> : <p className="empty">No completed matches are available for this season yet.</p>}</section>
 

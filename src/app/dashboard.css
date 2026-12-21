@@ -55,5 +55,75 @@
 .calendar-page h1{letter-spacing:-2px;font-size:34px}
 }
 
-.duel h1 img,.board .team img{background:radial-gradient(ellipse,#d1d8ce99,transparent 72%);filter:drop-shadow(0 0 1px #fff8)}
+.duel h1 img,.board .team img{
+  background:linear-gradient(145deg,#c8d0c3,#868f86);
+  border:1px solid #ffffff25;
+  border-radius:22%;
+  padding:3px;
+  filter:drop-shadow(0 3px 6px #0003);
+}
+.duel h1 img{padding:7px}
 .history-link{color:var(--lime);font-size:13px;margin-left:12px}
+
+/* Keyboard navigation and long competition names */
+.shell:has(.board){--dim:#abb0a7}
+.shell:has(.board) :is(a,button,summary,input,select):focus-visible{
+  outline:2px solid var(--lime);
+  outline-offset:3px;
+}
+.shell:has(.board) :is(.site-links,.game-switch) a:hover:not(.selected){
+  background:#242b20;color:var(--lime)
+}
+.shell:has(.board) .site-links a{border-radius:5px}
+.duel-meta strong,.board .match footer .stars{flex-shrink:0;white-space:nowrap}
+.duel-meta span,.board .match .meta span:last-child{text-align:right}
+.duel-meta span,.board .match .meta span,.saved-team strong{overflow-wrap:anywhere;min-width:0}
+.board .match footer{flex-wrap:wrap}
+.board .match .team-name-link{line-height:1.35}
+.board .match .meta{line-height:1.45}
+.board .match:focus-within{border-color:var(--lime)}
+
+@media(max-width:850px){
+  .shell:has(.board)>header{gap:10px}
+  .shell:has(.board) .game-switch a{min-height:42px;font-size:12px;flex-shrink:1;white-space:normal}
+  .shell:has(.board) .game-switch img{flex-shrink:0}
+  .shell:has(.board) .site-links{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:2px;padding:4px 0;
+  }
+  .shell:has(.board) .site-links a{
+    display:grid;place-items:center;min-height:44px;
+    text-align:center;font-size:12px;line-height:1.25;overflow-wrap:anywhere;
+  }
+  .shell:has(.board) .site-links a:active{background:#30392b;color:var(--lime)}
+  .highlights{margin:14px 0;gap:12px}
+  .duel-actions a,.recap button,.recap a,.month-list button,.score-toggle,
+  .shell:has(.board) :is(.match-tabs button,.saved-teams button,.saved-teams summary){min-height:42px}
+  .duel-actions a{display:flex;align-items:center}
+  .shell:has(.board) .filter-left{overflow:visible}
+  .shell:has(.board) .filter-right{margin-top:0;gap:14px}
+  .shell:has(.board) .match-search{flex:1 1 184px;min-width:0}
+  .shell:has(.board) .importance-filter{flex-direction:column;align-items:stretch;gap:5px;padding:0;margin:0}
+  .shell:has(.board) .filters :is(input,select){min-height:42px;width:100%;font-size:16px}
+  .shell:has(.board) .filters :is(.league-chip,.more-leagues){min-height:38px;font-size:12px}
+  .shell:has(.board) .match-tabs button{flex:1 0 auto;padding-inline:8px}
+  .shell:has(.board) .board-heading{margin-top:22px;align-items:center}
+  .board-heading small{max-width:45%;line-height:1.4}
+  .board .match .save-team{min-height:40px}
+  .board .match .team{margin-block:4px}
+}
+@media(max-width:400px){
+  .shell:has(.board){padding:14px 12px 40px}
+  .shell:has(.board) .brand{font-size:20px}
+  .shell:has(.board) .pulse{letter-spacing:0}
+  .shell:has(.board) .pulse b{margin-right:4px}
+  .shell:has(.board) .game-switch a{gap:5px}
+  .shell:has(.board) .match-search{flex-basis:144px}
+  .shell:has(.board) .filter-right{gap:8px}
+  .duel,.recap,.board .match{padding:13px}
+  .duel h1{font-size:17px}
+  .duel-meta,.duel-actions{gap:6px}
+  .duel-actions span{line-height:1.4}
+  .recap h2,.board-heading h2{font-size:18px}
+  .board .start-countdown{margin-left:0}
+}

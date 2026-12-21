@@ -1,0 +1,14 @@
+.saved-teams,.saved-team {display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.saved-teams {font-size:12px;color:var(--dim);margin:14px 0}
+.saved-teams details {flex:1;min-width:min(100%,230px)}
+.saved-teams summary {cursor:pointer;padding:9px 0;color:var(--ink)}
+.saved-teams button,.saved-teams a {color:var(--lime);font-size:12px;text-decoration:none;padding:9px;border-radius:6px;border:1px solid var(--line);margin:0}
+.saved-teams button:disabled {color:var(--dim);cursor:default}
+.saved-teams button[aria-pressed=true] {background:var(--lime);color:#111}
+.saved-team {padding:10px 0;border-block-start:1px solid var(--line)}
+.saved-team strong {color:var(--ink);margin-right:auto}
+.board .match .team:has(.save-team) {grid-template-columns:30px minmax(0,1fr) 32px 25px;gap:6px}
+.board .match.upcoming .team:has(.save-team) {grid-template-columns:30px minmax(0,1fr) 32px}
+.board .save-team {font:21px/1 system-ui;padding:5px;color:#c0c6ba;min-height:34px}
+.board .save-team[aria-pressed=true],.board .save-team:hover {color:var(--lime)}
+.board .team-name-link {overflow-wrap:anywhere}

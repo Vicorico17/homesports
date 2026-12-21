@@ -61,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <p>For enhanced match statistics where coverage is available.</p>
           </div>
           <p>HomeSports is not endorsed or sponsored by Riot Games or GRID and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-          <nav aria-label="Footer"><a href="/privacy">Privacy</a><a href="/agents">For agents</a><a href="https://github.com/Vicorico17/homesports/issues">Support</a></nav>
+          <nav aria-label="Footer"><a href="/predictions">Predictions</a><a href="/privacy">Privacy</a><a href="/agents">For agents</a><a href="https://github.com/Vicorico17/homesports/issues">Support</a></nav>
         </footer>
       </body>
     </html>

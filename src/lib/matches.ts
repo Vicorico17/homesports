@@ -176,7 +176,7 @@ async function loadMatches(game: Game): Promise<MatchFeed> {
 
 // Cache only successful normalized feeds. A failed revalidation leaves the last
 // successful result intact instead of replacing it with an empty/demo schedule.
-const cachedMatches = unstable_cache(loadMatches, ["match-feed-v3-streams"], { revalidate: 60 });
+const cachedMatches = unstable_cache(loadMatches, ["match-feed-v4-scheduled"], { revalidate: 60 });
 
 // Share completed data only. Worker requests cannot reuse pending promises.
 const feeds = new Map<Game, { until: number; feed: MatchFeed }>();
@@ -186,7 +186,7 @@ export async function getMatches(game: Game = "lol"): Promise<MatchFeed> {
     if (hit && hit.until > Date.now()) return markStaleFeed(hit.feed);
     // Each Cloudflare isolate can reuse a successful feed from the same edge location.
     const edge = typeof caches === "undefined" ? undefined : (caches as CacheStorage & {default?: Cache}).default;
-    const key = "https://homesports.vic-cazacu.workers.dev/_feed/v1/" + game;
+    const key = "https://homesports.vic-cazacu.workers.dev/_feed/v2/" + game;
     if (edge) {
       try {
         const response = await edge.match(key);

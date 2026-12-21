@@ -1,3 +1,4 @@
+import { priorMeetings } from '@/lib/prior-meetings';
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,14 +30,19 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   const raw = await loadMatch(id);
   if (!raw || raw.id !== Number(id) || !isMatchGame(raw, game)) return <main className="match-preview-page"><Link href={game === "valorant" ? "/valorant" : "/"}>← Back to matches</Link><h1>Match unavailable</h1><p>The provider could not load this match. Please try again shortly.</p></main>;
   const [match] = await enrichMatchStreams([normalizeMatch(raw, raw.status === "finished" ? "finished" : raw.status === "running" ? "running" : "upcoming", game)], game);
-  const canEstimate = ["not_started", "running"].includes(raw.status) && match.opponents.length === 2 && match.opponents.every(team => team.id != null);
+  const confirmed = match.opponents.length === 2 && match.opponents.every(team => team.id != null && team.id > 0);
+  const canEstimate = confirmed && ["not_started", "running"].includes(raw.status);
   const [histories, rosterResponse] = await Promise.all([
-    canEstimate ? Promise.all(match.opponents.map(team => panda<FormMatch[]>(`teams/${team.id}/matches?filter[status]=finished&sort=-end_at&per_page=100`, 300))) : Promise.resolve([]),
+    confirmed && (canEstimate || raw.status === "finished") ? Promise.all(match.opponents.map(team => panda<FormMatch[]>(`teams/${team.id}/matches?filter[status]=finished&sort=-end_at&per_page=100`, 300))) : Promise.resolve([]),
     match.tournamentId > 0 ? pandaResult<unknown>(`tournaments/${match.tournamentId}/rosters`, 300) : Promise.resolve(null),
   ]);
   const rosters = match.opponents.map(team => tournamentRoster(rosterResponse?.data, team.id ?? -1, game, rosterResponse?.sourceDate));
   const cutoff = predictionCutoff(match.beginAt);
   const forms = match.opponents.map((team, index) => recentForm(Array.isArray(histories[index]) ? histories[index]! : [], team.id ?? -1, game, cutoff, match.id));
   const chances = canEstimate && forms.length === 2 ? formWinChances(forms[0], forms[1]) : null;
-  return <MatchPreview match={match} game={game} forms={forms} chances={chances} sourceStatus={raw.status} rosters={rosters} />;
+  const meetingCutoff = predictionCutoff(match.beginAt || match.scheduledAt || "");
+  const meetings = histories.some(Array.isArray) && Number.isFinite(meetingCutoff)
+    ? priorMeetings(histories.flatMap(history => Array.isArray(history) ? history : []), match.opponents.map(team => team.id ?? -1), game, meetingCutoff, match.id)
+    : null;
+  return <MatchPreview meetings={meetings} match={match} game={game} forms={forms} chances={chances} sourceStatus={raw.status} rosters={rosters} />;
 }
