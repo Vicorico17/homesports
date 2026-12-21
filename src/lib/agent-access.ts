@@ -20,10 +20,10 @@ export class AgentQueryError extends Error {}
 
 export function siteOrigin(value = process.env.NEXT_PUBLIC_SITE_URL): string {
   try {
-    const url = new URL(value ?? "https://homesports.vercel.app");
+    const url = new URL(value ?? "https://homesports.vic-cazacu.workers.dev");
     if (["http:", "https:"].includes(url.protocol) && !url.username && !url.password) return url.origin;
   } catch { /* Use the same public default as the rest of the site. */ }
-  return "https://homesports.vercel.app";
+  return "https://homesports.vic-cazacu.workers.dev";
 }
 
 export function parseAgentQuery(params: URLSearchParams): AgentQuery {

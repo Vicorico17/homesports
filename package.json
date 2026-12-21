@@ -9,21 +9,25 @@
     "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
-    "test:cache": "node scripts/test-production-cache.mjs"
+    "test:cache": "node scripts/test-production-cache.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "npm run cf:build && wrangler deploy"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
     "@vercel/analytics": "^2.0.1",
-    "next": "16.1.1",
+    "next": "16.5.2",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "eslint": "^9.16.0",
-    "eslint-config-next": "16.1.1",
-    "typescript": "^5.7.2"
+    "eslint-config-next": "16.5.2",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.176.0"
   }
 }

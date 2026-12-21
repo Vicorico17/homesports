@@ -13,7 +13,7 @@ const feed: MatchFeed = { game: "lol", demo: false, source: "PandaScore", source
 
 test("every public content route is represented in the shared site catalog", () => {
   const files = readdirSync(new URL("../app/", import.meta.url), { recursive: true, encoding: "utf8" });
-  const pages = files.filter(file => /(^|\/)page\.tsx$/.test(file)).map(file => `/${file.replace(/(^|\/)page\.tsx$/, "").replace(/\[id\]/g, "{id}")}`);
+  const pages = files.map(file => file.replaceAll("\\", "/")).filter(file => /(^|\/)page\.tsx$/.test(file)).map(file => `/${file.replace(/(^|\/)page\.tsx$/, "").replace(/\[id\]/g, "{id}")}`);
   const catalog = [...publicPages.map(page => page.path), ...publicRouteFamilies.map(page => page.path.split("?")[0]), "/login"];
   assert.deepEqual([...catalog].sort(), pages.sort(), "Update the catalog when adding/removing a public page");
 });

@@ -89,8 +89,8 @@ test("stream projection rejects unsafe URLs and preserves optional source proven
 
 test("canonical origin is configured, never copied from request host", async () => {
   assert.equal(siteOrigin("https://homesports.test/path"), "https://homesports.test");
-  assert.equal(siteOrigin("javascript:alert(1)"), "https://homesports.vercel.app");
-  assert.equal(siteOrigin("https://user:secret@example.com"), "https://homesports.vercel.app");
+  assert.equal(siteOrigin("javascript:alert(1)"), "https://homesports.vic-cazacu.workers.dev");
+  assert.equal(siteOrigin("https://user:secret@example.com"), "https://homesports.vic-cazacu.workers.dev");
   const response = await agentMatchesResponse(new Request("https://attacker.test/api/agent/matches"), async () => feed);
   const data = await response.json();
   assert.equal(data.matches[0].url.startsWith("https://attacker.test"), false);
