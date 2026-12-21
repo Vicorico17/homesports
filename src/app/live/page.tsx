@@ -2,11 +2,12 @@ import { pageMetadata } from "@/lib/site-discovery";
 import { getMatches } from "@/lib/matches";
 import { Matchboard } from "@/components/matchboard";
 
-export const revalidate = 60;
+import { connection } from "next/server";
 
 export const metadata = pageMetadata("/live");
 
 export default async function LivePage() {
+  await connection();
   const data = await getMatches();
   return <main><Matchboard {...data} view="running" /></main>;
 }

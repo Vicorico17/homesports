@@ -17,6 +17,7 @@ import "./worlds-final.css";
 import "./play.css";
 import "./match-preview.css";
 import "./match-information.css";
+import "./dashboard.css";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import { siteOrigin } from "@/lib/agent-access";

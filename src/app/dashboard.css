@@ -1,0 +1,59 @@
+.shell:has(.board)>header{gap:16px;align-items:center;padding-bottom:0;border:0}
+.shell:has(.board)>header p{display:none}
+.shell:has(.board) .pulse{margin-left:auto}
+.shell:has(.board) .site-links{order:5;width:100%;padding:12px 0;gap:12px 22px;border-block:1px solid var(--line);align-items:center}
+.shell:has(.board) .site-links a{font-size:13px;color:#d3d6cc;font-weight:600}
+.shell:has(.board) .site-links a:hover,.recap a:hover,.board .empty button{color:var(--lime)}
+.highlights{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;margin:22px 0}
+.duel,.recap{border:1px solid #343a30;border-radius:14px;padding:22px;background:#191c19;min-width:0}
+.duel{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(112deg,#25331eaa,transparent 55%),repeating-linear-gradient(117deg,transparent 0 42px,#ffffff05 43px 44px),radial-gradient(ellipse at 98% 0,#394634,#171b18 70%)}
+.duel:only-child{grid-column:1/-1}
+.duel-meta,.duel-actions,.recap>div,.recap a{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.duel-meta{color:#ccd3c6}
+.duel-meta strong,.recap a:last-child,.recap button,.score-toggle{color:var(--lime)}
+.duel-meta strong{letter-spacing:2px;font-size:11px}
+.duel h1{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;letter-spacing:-.6px;font-size:clamp(18px,2vw,26px);line-height:1.15;text-align:center;margin:20px 0}
+.duel h1 span{display:grid;justify-items:center;gap:12px;overflow-wrap:anywhere}
+.duel h1 em{grid-row:1;grid-column:2;font-size:20px;color:#9da794;margin:0 10px}
+.duel h1 img,.duel h1 b{height:74px;width:78px;object-fit:contain;filter:drop-shadow(0 5px 12px #0006)}
+.duel h1 b{display:grid;place-items:center;background:#394832;border-radius:22px}
+.duel-actions{border-top:1px solid #ffffff20;padding-top:14px;font-weight:600}
+.duel-actions a,.more-matches{background:var(--lime);color:#141912;text-decoration:none;padding:12px 16px;border-radius:7px;white-space:nowrap;font-weight:700}
+.recap{display:flex;flex-direction:column}
+.recap h2{font-size:19px}
+.recap button{padding:8px 0;font-size:12px}
+.recap a{flex:1;padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4;overflow-wrap:anywhere}
+.recap strong{white-space:nowrap}
+.recap small{display:block;margin-bottom:3px}
+.recap a:last-child{flex:none;padding-bottom:0;border:0}
+.more-matches{display:block;margin:24px auto}
+.month-list{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}
+.month-list button,.score-toggle{border:1px solid var(--line);border-radius:6px;min-height:40px}
+.score-toggle{margin-top:20px}
+.board .match{border-radius:10px}
+.board-heading{gap:10px}
+.board-heading small{text-align:right}
+@media(max-width:850px){
+.highlights{grid-template-columns:1fr}
+.shell:has(.board) .site-links{gap:10px 16px}
+.shell:has(.board) .site-links a{padding:5px 0}
+.duel,.recap{padding:16px}
+.duel h1 img,.duel h1 b{height:56px;width:60px}
+.duel-actions{font-size:12px;line-height:1.5}
+.duel-actions a{padding:10px}
+.shell:has(.board) .game-switch{order:2;width:100%;flex-wrap:nowrap}
+.shell:has(.board) .game-switch a{flex:1 0 auto;justify-content:center;padding:6px 3px}
+.shell:has(.board) .pulse{font-size:9px;letter-spacing:.3px}
+.shell:has(.board) .filters{display:grid;grid-template-columns:minmax(0,1fr)}
+.shell:has(.board) .filter-right{flex-wrap:wrap;overflow:visible}
+.board .empty{padding:30px 12px}
+.calendar-page .calendar-grid{width:100%;display:block}
+.calendar-page .calendar-week,.calendar-page .calendar-grid section:not(:has(article)){display:none}
+.calendar-page .calendar-grid section{min-height:0;border:0;padding:12px 0}
+.calendar-page .calendar-grid article{font-size:14px;padding:12px;border-radius:8px}
+.calendar-page .calendar-grid time{font-size:12px}
+.calendar-page h1{letter-spacing:-2px;font-size:34px}
+}
+
+.duel h1 img,.board .team img{background:radial-gradient(ellipse,#d1d8ce99,transparent 72%);filter:drop-shadow(0 0 1px #fff8)}
+.history-link{color:var(--lime);font-size:13px;margin-left:12px}

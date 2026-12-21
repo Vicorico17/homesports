@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { LiveBadge } from "@/components/live-badge";
 import { MatchStreamLinks } from "@/components/match-stream-links";
-import { useSyncExternalStore } from "react";
+import { scheduleMonths } from "@/lib/dashboard";
+import { useState, useSyncExternalStore } from "react";
 import type { Match } from "@/lib/matches";
 import { type Game, gamePath } from "@/lib/game";
 
@@ -15,9 +16,13 @@ export function CalendarGrid({ matches, generatedAt, game = "lol" }: { matches: 
   const prefix = gamePath(game);
   const local = useSyncExternalStore(subscribe, clientReady, serverReady);
   const now = local ? new Date() : new Date(generatedAt);
-  const year = local ? now.getFullYear() : now.getUTCFullYear();
-  const month = local ? now.getMonth() : now.getUTCMonth();
-  const today = local ? now.getDate() : now.getUTCDate();
+  const months = scheduleMonths(matches,local);
+  const current = local ? now.getFullYear()*12+now.getMonth() : now.getUTCFullYear()*12+now.getUTCMonth();
+  const [choice, choose] = useState<number | null>(null);
+  const selected = choice ?? months.find(id=>id>=current) ?? current;
+  const year = Math.floor(selected/12);
+  const month = selected%12;
+  const today = selected !== current ? -1 : local ? now.getDate() : now.getUTCDate();
   const first = local ? new Date(year, month, 1) : new Date(Date.UTC(year, month, 1));
   const days = local ? new Date(year, month + 1, 0).getDate() : new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const offset = ((local ? first.getDay() : first.getUTCDay()) + 6) % 7;
@@ -30,8 +35,9 @@ export function CalendarGrid({ matches, generatedAt, game = "lol" }: { matches: 
   });
   return <main className="calendar-page">
     <header><Link href={prefix || "/"}>← {game === "valorant" ? "Valorant" : "LoL"} match board</Link><span>HOME<span>SPORTS</span> SCHEDULE</span></header>
-    <h1>{new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: local ? undefined : "UTC" }).format(now)}</h1>
-    <p className="calendar-timezone">Public match schedule · {local ? "Times shown in your device timezone" : "Times shown in UTC"}</p>
+    <h1>{new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: local ? undefined : "UTC" }).format(first)}</h1>
+    <nav className="month-list" aria-label="Schedule months">{[...new Set([current,...months])].sort((a,b)=>a-b).map(id=><button key={id} className={selected === id ? "selected" : ""} aria-pressed={selected === id} onClick={()=>choose(id)}>{new Date(Date.UTC(Math.floor(id/12),id%12,1)).toLocaleDateString("en",{month:"short",year:"numeric",timeZone:"UTC"})}</button>)}</nav>
+    <p className="calendar-timezone">{monthMatches.length} fixtures · Public match schedule · {local ? "Times shown in your device timezone" : "Times shown in UTC"}</p>
     {!monthMatches.length ? <p className="empty">No live or upcoming matches are published for this month yet.</p> : <>
       <div className="calendar-week" aria-hidden="true">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => <b key={day}>{day}</b>)}</div>
       <div className="calendar-grid">{cells.map((day, index) => <section className={day === today ? "today" : ""} key={index}>{day && <>

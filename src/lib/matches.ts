@@ -184,7 +184,24 @@ export async function getMatches(game: Game = "lol"): Promise<MatchFeed> {
   try {
     const hit = feeds.get(game);
     if (hit && hit.until > Date.now()) return markStaleFeed(hit.feed);
+    // Each Cloudflare isolate can reuse a successful feed from the same edge location.
+    const edge = typeof caches === "undefined" ? undefined : (caches as CacheStorage & {default?: Cache}).default;
+    const key = "https://homesports.vic-cazacu.workers.dev/_feed/v1/" + game;
+    if (edge) {
+      try {
+        const response = await edge.match(key);
+        if (response) {
+          const saved = await response.json() as MatchFeed;
+          if (saved.game === game && Array.isArray(saved.matches) && markStaleFeed(saved).sourceStatus === "healthy") return saved;
+        }
+      } catch { /* A cache miss must never block the live source. */ }
+    }
     const feed = await cachedMatches(game);
+    if (edge && !feed.demo && feed.sourceStatus === "healthy") {
+      try {
+        await edge.put(key, Response.json(feed, {headers: {"Cache-Control":"public, max-age=45"}}));
+      } catch { /* The response remains usable without the edge cache. */ }
+    }
     if (feed.sourceStatus === "healthy") feeds.set(game, { until: Date.now() + 30000, feed });
     return markStaleFeed(feed);
   } catch (error) {

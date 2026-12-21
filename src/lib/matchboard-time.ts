@@ -8,7 +8,7 @@ export function timeLabel(value: string, status: MatchStatus, local = false) {
   if (!value || !Number.isFinite(date.getTime())) return "DATE TBD";
   const options: Intl.DateTimeFormatOptions = status === "finished"
     ? { month: "short", day: "numeric" }
-    : { weekday: "short", hour: "2-digit", minute: "2-digit" };
+    : { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" };
   return date.toLocaleString(local ? undefined : "en-US", {
     ...options, ...(local ? {} : { timeZone: "UTC" }),
   }) + (local ? "" : " UTC");
