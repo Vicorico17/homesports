@@ -3,7 +3,7 @@ import { normalizeMatchStatus } from "@/lib/match-status";
 import { enrichMatchStreams } from "@/lib/stream-fallbacks";
 import { normalizeMatchStreams, type MatchStream, type PandaStreamFields } from "@/lib/streams";
 import { pandaResult } from "@/lib/pandascore";
-import { loadMatchPages, feedFreshUntil, mergeMatchGroups, normalizeMatchGroups, markStaleFeed, MatchFeedUnavailable, singleFlight } from "@/lib/match-feed-loader";
+import { loadMatchPages, feedFreshUntil, mergeMatchGroups, normalizeMatchGroups, markStaleFeed, MatchFeedUnavailable } from "@/lib/match-feed-loader";
 import { validDate } from "@/lib/data-quality";
 import { type Game, gameName, rateValorantMatch } from "@/lib/game";
 import { marketAverage, matchOddsEvent, type OddsEvent, type OddsResult } from "@/lib/odds";
@@ -176,11 +176,17 @@ async function loadMatches(game: Game): Promise<MatchFeed> {
 
 // Cache only successful normalized feeds. A failed revalidation leaves the last
 // successful result intact instead of replacing it with an empty/demo schedule.
-const cachedMatches = unstable_cache(singleFlight(loadMatches), ["match-feed-v3-streams"], { revalidate: 60 });
+const cachedMatches = unstable_cache(loadMatches, ["match-feed-v3-streams"], { revalidate: 60 });
 
+// Share completed data only. Worker requests cannot reuse pending promises.
+const feeds = new Map<Game, { until: number; feed: MatchFeed }>();
 export async function getMatches(game: Game = "lol"): Promise<MatchFeed> {
   try {
-    return markStaleFeed(await cachedMatches(game));
+    const hit = feeds.get(game);
+    if (hit && hit.until > Date.now()) return markStaleFeed(hit.feed);
+    const feed = await cachedMatches(game);
+    if (feed.sourceStatus === "healthy") feeds.set(game, { until: Date.now() + 30000, feed });
+    return markStaleFeed(feed);
   } catch (error) {
     if (error instanceof MatchFeedUnavailable) return error.fallback();
     throw error;

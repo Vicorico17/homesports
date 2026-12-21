@@ -4,11 +4,11 @@ import type { Game } from './game';
 import { loadVlrStreams, type StreamTarget } from './vlr-stream-source';
 import { loadLolStreams } from './lol-stream-source';
 import { createStreamPageReader } from './stream-page-reader';
-import { singleFlight } from './match-feed-loader';
+import { createStreamPageCache } from './stream-page-reader';
 
-const load = singleFlight(async (key: string) => {
+const load = (async (key: string) => {
   const { game, targets } = JSON.parse(key) as { game: Game; targets: StreamTarget[] };
-  const read = createStreamPageReader();
+  const read = createStreamPageReader(fetch, 8000, createStreamPageCache());
   try { return await (game === 'valorant' ? loadVlrStreams(targets, read) : loadLolStreams(targets, read)); }
   catch { return {}; }
 });
