@@ -1,0 +1,12 @@
+.filter-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mobile-filter-bar {display:none}
+.filters .reset-board,.mobile-filter-bar button {color:var(--lime);font-size:12px;padding:8px;min-height:40px}
+.board article.match:focus-visible {outline:2px solid var(--lime);outline-offset:3px}
+@media(max-width:700px){
+  .mobile-filter-bar {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:#101110;border-block:1px solid var(--line);font-size:11px;color:var(--ink)}
+  .filters .reset-board {display:none}
+  .shell:has(.board) :is(a,button,input,select,article,summary){scroll-margin-top:54px}
+  .shell:has(.board) #board-search{scroll-margin-top:200px}
+}
+.shell:has(.board) .filters{scroll-margin-top:54px}
+.shell .pulse[data-health="healthy"] b{background:var(--lime)}

@@ -48,7 +48,7 @@ try {
     for (const card of html.match(/<article class="(?:match |competition-match |worlds-fixture |match-preview-card|valorant-history-row)[\s\S]*?<\/article>/g) ?? []) {
       assert.doesNotMatch(card, />Knockout Stage<|class="competition-link"/, `Stage label shown on match card: ${route}`);
     }
-    assert.doesNotMatch(html, /class="follow-team-button|>Following<|Subscribe to calendar|Download \.ics/, `Personal controls on ${route}`);
+    assert.doesNotMatch(html, /Subscribe to calendar|Download \.ics|Enable 10-minute reminders/, `Saved-team controls shown before a team is followed on ${route}`);
     assert.doesNotMatch(html, /user-scalable=no|maximum-scale=1(?:[",])/, `Zoom disabled on ${route}`);
     if (route.includes('/competition/')) {
       const live = html.match(/<article class="competition-match match-preview-card running"[\s\S]*?<\/article>/)?.[0];
@@ -60,7 +60,8 @@ try {
       assert.match(live, /href="https:\/\/www\.twitch\.tv\/riotgames"/, `Verified feed stream lost on ${route}`);
     }
     if (route.endsWith('/calendar')) {
-      assert.match(html, /Public match schedule/);
+      assert.match(html, /class="calendar-timezone" role="status"/);
+      assert.match(html, /class="fixture-preview"/);
       assert.match(html, /href="\/match\/\d+\?game=(lol|valorant)"/);
     }
   }
@@ -68,8 +69,13 @@ try {
     const prefix = game === 'lol' ? '' : '/valorant';
     const home = await page(prefix || '/');
     assert.doesNotMatch(home, /<article class="[^"]*finished|>FINISHED<|>Finished<|Live coverage ended/, `Finished match shown on ${game} homepage`);
-    assert.ok(!home.includes(`href="/match/${firstId + 2}?game=${game}"`), `Finished match linked from ${game} homepage`);
-    assert.ok(!home.includes(`href="${prefix}/calendar"`), `Duplicate Schedule navigation on ${game} homepage`);
+    const recap = home.match(/<div class="recap">[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(recap.includes(`href="/match/${firstId + 2}?game=${game}"`), `Missing ${game} result in recap`);
+    assert.match(recap, /aria-pressed="false">Show scores/);
+    assert.doesNotMatch(recap, /<strong>2 : 1<\/strong>/);
+    assert.equal(home.split(`href="${prefix}/calendar"`).length - 1, 1, `Expected one ${game} calendar link`);
+    assert.match(home, /class="saved-teams"/);
+    assert.ok(home.includes(`href="/predictions?game=${game}"`));
     assert.ok(home.includes(`href="${prefix}/results"`), `Results navigation lost for ${game}`);
     const results = await page(`${prefix}/results`);
     assert.match(results, /class="match match-preview-card finished"/, `Historical matches lost from ${game} Results`);
@@ -134,7 +140,8 @@ try {
   const guide = await (await fetch(base + '/llms-full.txt')).text();
   assert.equal(guide, await (await fetch(base + '/agents/index.md')).text());
   const catalog = await (await fetch(base + '/api/agent/site')).json();
-  assert.equal(catalog.pages.length, 14); assert.equal(catalog.routeFamilies.length, 10);
+  assert.equal(catalog.pages.length, 15); assert.equal(catalog.routeFamilies.length, 10);
+  assert.ok(catalog.pages.some(page => page.path === '/predictions'));
   assert.equal(catalog.access.readOnly, true); assert.equal(catalog.access.mcpAvailable, false);
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   for (const suffix of ['/match/1000?game=lol', '/match/1100?game=valorant', '/bracket/20', '/valorant/bracket/120']) assert.ok(sitemap.includes(suffix), `Missing sitemap URL ${suffix}`);
@@ -184,7 +191,7 @@ try {
   }
   assert.equal((await fetch(base + '/api/agent/matches?game=bad')).status, 400);
   console.log('PASS: site-wide agent catalog, guide/content types, OpenAPI response schemas, page canonicals, JSON-LD, sitemap, noindex unavailable matches, spoiler safety and per-page freshness.');
-  console.log('PASS: 13 live routes, 4 non-live previews and both feeds; live-only primary/alternate controls with preserved data, agent guide, separate live/results, confirmed winners only, public schedule links, no personal controls, login removed, Worlds page and promotions retired; historical Worlds feed preserved, preserved calendar feed and zoom metadata. Browser layout/interaction checks are separate.');
+  console.log('PASS: live and non-live previews, both feeds, live-only streams, spoiler-safe recaps, calendars, favorites, predictions links, login removal, Worlds retirement, historical feed and zoom metadata. Browser layout and interaction checks are separate.');
 } finally {
   if (server && server.exitCode == null) { server.kill('SIGTERM'); await serverExit; }
   await rm(workspace, { recursive: true, force: true });

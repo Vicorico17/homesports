@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { normalizeMatchStatus } from "@/lib/match-status";
+import { fixtureTime, normalizeMatchStatus } from "@/lib/match-status";
 import { enrichMatchStreams } from "@/lib/stream-fallbacks";
 import { normalizeMatchStreams, type MatchStream, type PandaStreamFields } from "@/lib/streams";
 import { pandaResult } from "@/lib/pandascore";
@@ -84,7 +84,7 @@ export function normalizeMatch(match: PandaMatch, requestedStatus: MatchStatus, 
   return {
     id: match.id,
     status: normalizeMatchStatus(match.status, requestedStatus),
-    beginAt: usableStart(match.begin_at),
+    beginAt: fixtureTime(match.status, match.begin_at, match.scheduled_at),
     scheduledAt: usableStart(match.scheduled_at) || undefined,
     name: match.name,
     league: match.league?.name ?? gameName(game),

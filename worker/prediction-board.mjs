@@ -15,7 +15,7 @@ export class PredictionBoard {
   }
 
   async fetch(request) {
-    const { player, fixture, team, action } = await request.json();
+    const { player, fixture, team, action, matches = [] } = await request.json();
     const sql = this.query;
     if (action === "delete") {
       sql("DELETE FROM votes WHERE player=?",player);
@@ -46,7 +46,9 @@ export class PredictionBoard {
     const leaders = sql(`SELECT substr(player,1,8) AS alias, sum(team=winner) AS points,count(*) AS played
       FROM votes JOIN fixtures USING(match) WHERE winner>0 AND picked<actual_start
       GROUP BY player ORDER BY points DESC,played ASC,alias LIMIT 20`);
-    return Response.json({mine,totals,leaders,alias:player?.slice(0,8) ?? null});
+    const deadlines = sql(`SELECT match,kickoff,a,b,winner IS NOT NULL AS settled FROM fixtures
+      WHERE match IN (SELECT value FROM json_each(?))`,JSON.stringify(matches));
+    return Response.json({mine,totals,leaders,deadlines,alias:player?.slice(0,8) ?? null});
   }
 
   async schedule() {

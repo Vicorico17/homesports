@@ -30,3 +30,16 @@ test("match and team IDs must be positive safe integers, team names cannot be pl
   }
   for(const name of [" ", " TBD "]) assert.equal(eligible({...fixture,opponents:[a,{...b,name}]},now),null);
 });
+
+test("later kickoff preserves the earlier deadline and changed opponents close voting",async()=>{
+  const {votingWindow,voteShare}=await import("./predictions.ts");
+  const f=eligible(fixture,now)!;
+  const stored={match:f.match,kickoff:now+1000,a:f.a,b:f.b,settled:0};
+  assert.deepEqual(votingWindow(f,stored,now+1000),{closed:true,deadline:now+1000,rescheduled:true,changed:false});
+  assert.equal(votingWindow(f,stored,now).closed,false);
+  assert.equal(votingWindow(f,{...stored,b:999},now).closed,true);
+  assert.equal(votingWindow(f,{...stored,settled:1},now).closed,true);
+  assert.equal(votingWindow(f,undefined,now).deadline,f.kickoff);
+  assert.deepEqual(voteShare(1,2),[33,67]);
+  assert.equal(voteShare(0,0),null);
+});

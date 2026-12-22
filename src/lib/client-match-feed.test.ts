@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mergeMatchFeed, shouldPollMatchFeed } from "./client-match-feed.ts";
+import { mergeMatchFeed, shouldPollMatchFeed, visibleFeed, scheduleLabel, liveEmptyLabel } from "./client-match-feed.ts";
 import type { MatchFeed, Match } from "./matches";
 
 const live: MatchFeed = {
@@ -11,6 +11,17 @@ const unavailable: MatchFeed = {
   ...live, matches: [], demo: true, source: "Demo",
   sourceStatus: "unavailable", updatedAt: "2026-11-10T10:01:00Z",
 };
+
+test("the schedule badge distinguishes stale, demo, healthy and running feeds",()=>{
+  const now=Date.parse(live.updatedAt);
+  const feed={...live, freshUntil:new Date(now+10000).toISOString()};
+  assert.equal(scheduleLabel(visibleFeed(feed,now)), "Schedule up to date");
+  assert.equal(scheduleLabel(visibleFeed(feed,now+10001)), "Updates delayed");
+  assert.equal(scheduleLabel(unavailable),"Demo schedule");
+  assert.equal(scheduleLabel({...live,matches:[{status:"running"} as Match]}),"1 match live");
+  assert.equal(liveEmptyLabel({...live,sourceStatus:"unavailable"},now),"Live status is unavailable.");
+  assert.equal(liveEmptyLabel({...live,matches:[{status:"upcoming",beginAt:new Date(now+3600000).toISOString()} as Match]},now),"No live matches · Next match in 1h 0m");
+});
 
 test("unavailable initial feeds retry, but unconfigured providers do not", () => {
   assert.equal(shouldPollMatchFeed("unavailable"), true);

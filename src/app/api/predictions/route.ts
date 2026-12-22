@@ -34,8 +34,10 @@ async function handle(request: NextRequest) {
     }
     const {env} = getCloudflareContext();
     const ns = (env as unknown as {PREDICTIONS:Namespace}).PREDICTIONS;
+    const matches = (request.nextUrl.searchParams.get("matches") ?? "").split(",",200)
+      .map(Number).filter(n=>Number.isSafeInteger(n) && n>0);
     const call = (name:string)=>ns.getByName(name).fetch("https://board.internal/",{
-      method:"POST",body:JSON.stringify({player,action,team,fixture})
+      method:"POST",body:JSON.stringify({player,action,team,fixture,matches})
     });
     if(action==="delete" && player){
       const other = await call(game==="lol"?"valorant":"lol");

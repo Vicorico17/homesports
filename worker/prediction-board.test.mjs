@@ -16,9 +16,11 @@ function setup(t) {
   let now = start;
   t.mock.method(Date,"now",()=>now);
   const alarms = [];
+  let pending = null;
   const storage = {
     sql:{exec:(statement,...args)=>db.prepare(statement).all(...args)},
-    setAlarm:async when=>{alarms.push(when);}
+    getAlarm:async ()=>pending,
+    setAlarm:async when=>{pending=when;alarms.push(when);}
   };
   const board = new PredictionBoard({storage},{PANDASCORE_API_KEY:"test-only"});
   const call = async payload=>{
@@ -28,8 +30,58 @@ function setup(t) {
   const read = player=>call({action:"read",player});
   const pick = (player,team,f=fixture)=>call({action:"pick",player,team,fixture:f});
   const provider = t.mock.method(globalThis,"fetch",async()=>Response.json(result));
-  return {board,call,read,pick,alarms,provider,at:time=>{now=time;}};
+  async function fire(time) {
+    assert.ok(pending !== null && pending <= time,"alarm is due");
+    now=time;
+    pending=null;
+    await board.alarm();
+  }
+  return {board,call,read,pick,alarms,provider,fire,at:time=>{now=time;}};
 }
+
+test("earlier starts advance the alarm and later picks never postpone it",async t=>{
+  const {pick,alarms,at,provider}=setup(t);
+  await pick(alice,12);
+  await pick(bob,13,{...fixture,kickoff:start+hour/2});
+  const due=start+1.5*hour;
+  at(due-50);
+  await pick(alice,12,{...fixture,match:102,kickoff:due+hour});
+  assert.deepEqual(alarms,[start+2*hour,due]);
+  assert.equal(provider.mock.callCount(),0);
+});
+
+test("each alarm checks up to five fixtures then drains the backlog before scheduling expiry",async t=>{
+  const {pick,alarms,provider,fire,read}=setup(t);
+  provider.mock.mockImplementation(async url=>Response.json({...result,id:Number(url.split("/").pop())}));
+  for(let id=101;id<=106;id++) await pick(alice,12,{...fixture,match:id});
+  const due=fixture.kickoff+hour;
+  await fire(due);
+  assert.equal(provider.mock.callCount(),5);
+  assert.equal(alarms.at(-1),due+1000);
+  await fire(due+1000);
+  assert.equal(provider.mock.callCount(),6);
+  assert.equal((await read(null)).leaders[0].points,6);
+  const expiry=fixture.kickoff+90*24*hour;
+  assert.equal(alarms.at(-1),expiry);
+  await fire(expiry);
+  assert.deepEqual((await read(alice)).mine,[]);
+  assert.equal(alarms.length,3);
+});
+
+test("provider failures back off and unresolved picks become void without points",async t=>{
+  const {pick,alarms,provider,fire,read}=setup(t);
+  provider.mock.mockImplementation(async()=>Response.json({}, {status:503}));
+  await pick(alice,12);
+  await fire(fixture.kickoff+hour);
+  assert.equal(alarms.at(-1),fixture.kickoff+1.5*hour);
+  await fire(fixture.kickoff+13*hour);
+  assert.equal(alarms.at(-1),fixture.kickoff+19*hour);
+  assert.equal((await read(alice)).mine[0].outcome,"pending");
+  await fire(fixture.kickoff+7*24*hour+1);
+  assert.equal((await read(alice)).mine[0].outcome,"void");
+  assert.deepEqual((await read(null)).leaders,[]);
+  assert.equal(alarms.at(-1),fixture.kickoff+90*24*hour);
+});
 
 test("changing a pick replaces one vote and anonymous readers see aggregates only",async t=>{
   const {pick,read,alarms}=setup(t);
