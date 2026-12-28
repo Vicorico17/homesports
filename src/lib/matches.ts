@@ -1,3 +1,5 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { recentForm, formWinChances } from "./match-preview";
 import { unstable_cache } from "next/cache";
 import { fixtureTime, normalizeMatchStatus } from "@/lib/match-status";
 import { enrichMatchStreams } from "@/lib/stream-fallbacks";
@@ -32,6 +34,7 @@ export type Match = {
   bestOf: number;
   importance: number;
   importanceReason: string;
+  formEstimate?: [number,number] | null;
   odds?: { bookmaker: string; home?: number; away?: number; updatedAt?: string }[];
 };
 
@@ -153,7 +156,19 @@ const demo: Match[] = [
 
 async function loadMatches(game: Game): Promise<MatchFeed> {
   if (!process.env.PANDASCORE_API_KEY) return { game, matches: game === "lol" ? demo : [], demo: true, source: "Demo", sourceStatus: "not-configured", updatedAt: new Date().toISOString() };
-  const { groups: rawGroups, complete } = await loadMatchPages(game, (path, revalidate) => pandaResult<PandaMatch[]>(path, revalidate));
+  type ScheduleBinding={getByName(name:string):{fetch(url:string):Promise<Response>}};
+  let shared:ScheduleBinding|undefined;
+  try { shared=(getCloudflareContext().env as unknown as {SCHEDULE?:ScheduleBinding}).SCHEDULE } catch { /* Local Next.js */ }
+  const { groups: rawGroups, complete } = await loadMatchPages(game, async (path, revalidate) => {
+    if(!shared)return pandaResult<PandaMatch[]>(path,revalidate);
+    const kind=path.split("?")[0].split("/")[2];
+    const page=new URLSearchParams(path.split("?")[1]).get("page");
+    try{
+      const response=await shared.getByName("schedules").fetch("https://schedule.internal/"+game+"/"+kind+"/"+page);
+      if(response.ok)return await response.json() as {data:PandaMatch[]|null;sourceDate:string|null;status:number;stale?:boolean};
+    }catch{console.error("Schedule cache unavailable")}
+    return {data:null,status:503,sourceDate:null};
+  });
   const { groups, complete: validRecords } = normalizeMatchGroups(rawGroups, (match, status) => normalizeMatch(match, status, game));
   if (!validRecords) console.error(`PandaScore ${game} feed contained invalid match data.`);
   const statusRank: Record<MatchStatus, number> = { running: 0, upcoming: 1, finished: 2 };
@@ -165,6 +180,21 @@ async function loadMatches(game: Game): Promise<MatchFeed> {
       if (a.status === "finished") return (Number.isFinite(bTime) ? bTime : -Infinity) - (Number.isFinite(aTime) ? aTime : -Infinity);
       return (Number.isFinite(aTime) ? aTime : Infinity) - (Number.isFinite(bTime) ? bTime : Infinity);
     });
+  // Reuse already fetched results instead of requesting each team's full history.
+  if(complete && validRecords){
+    const history=rawGroups.filter(g=>g.status==="finished").flatMap(g=>g.matches);
+    const now=Date.now();
+    const forms=new Map<number,ReturnType<typeof recentForm>>();
+    const form=(id:number)=>{
+      if(!forms.has(id))forms.set(id,recentForm(history,id,game,now,-1));
+      return forms.get(id)!;
+    };
+    for(const m of sortedMatches){
+      const [a,b]=m.opponents;
+      if(m.status==="upcoming" && a?.id && b?.id && Date.parse(m.beginAt)>now)
+        m.formEstimate=formWinChances(form(a.id),form(b.id));
+    }
+  }
   const oldestSourceDate = groups.filter(group => group.matches.length > 0).map(group => group.sourceDate && Date.parse(group.sourceDate)).filter((value): value is number => typeof value === "number" && Number.isFinite(value)).sort((a, b) => a - b)[0];
   const feed: MatchFeed = {
     game, matches: await addPreMatchOdds(complete && validRecords ? await enrichMatchStreams(sortedMatches, game) : sortedMatches, game), demo: false, source: "PandaScore",
@@ -196,7 +226,7 @@ export async function getMatches(game: Game = "lol"): Promise<MatchFeed> {
         }
       } catch { /* A cache miss must never block the live source. */ }
     }
-    const feed = await cachedMatches(game);
+    const feed = typeof caches==="undefined" ? await cachedMatches(game) : await loadMatches(game);
     if (edge && !feed.demo && feed.sourceStatus === "healthy") {
       try {
         await edge.put(key, Response.json(feed, {headers: {"Cache-Control":"public, max-age=45"}}));
@@ -205,7 +235,11 @@ export async function getMatches(game: Game = "lol"): Promise<MatchFeed> {
     if (feed.sourceStatus === "healthy") feeds.set(game, { until: Date.now() + 30000, feed });
     return markStaleFeed(feed);
   } catch (error) {
-    if (error instanceof MatchFeedUnavailable) return error.fallback();
+    if (error instanceof MatchFeedUnavailable) {
+      const feed=error.fallback();
+      feeds.set(game,{until:Date.now()+30000,feed});
+      return feed;
+    }
     throw error;
   }
 }

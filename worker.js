@@ -1,5 +1,6 @@
 import app from "./.open-next/worker.js";
 export * from "./.open-next/worker.js";
+export { ScheduleCache } from "./worker/schedule-cache.mjs";
 export { PredictionBoard } from "./worker/prediction-board.mjs";
 
 const worker = {

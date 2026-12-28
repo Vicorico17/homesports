@@ -72,8 +72,8 @@ test("provider budget keeps running/latest results fast and slows schedules/olde
     calls.push({ path, ttl });
     return response(!path.includes('/running?') && path.endsWith('page=1') ? Array(100).fill(match) : []);
   });
-  assert.deepEqual(calls.map(call => call.ttl), [60, 300, 60, 300, 600]);
-  assert.equal(calls.reduce((total, call) => total + 3600 / call.ttl, 0) * 2, 300);
+  assert.deepEqual(calls.map(call => call.ttl), [60, 300, 120, 300, 600]);
+  assert.equal(calls.reduce((total, call) => total + 3600 / call.ttl, 0) * 2, 240);
 });
 
 test("mixed page ages stay healthy only within each page's own freshness budget", () => {

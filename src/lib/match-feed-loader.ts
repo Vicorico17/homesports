@@ -1,7 +1,7 @@
 import type { Game } from "./game.ts";
 import type { MatchFeed, MatchStatus, PandaMatch } from "./matches.ts";
 
-type PageResult = { data: PandaMatch[] | null; sourceDate: string | null; status: number };
+type PageResult = { stale?:boolean; data: PandaMatch[] | null; sourceDate: string | null; status: number };
 type PageRequest = (path: string, revalidate: number) => Promise<PageResult>;
 export type MatchGroup = { matches: PandaMatch[]; status: MatchStatus; sourceDate: string | null; revalidate?: number };
 
@@ -12,9 +12,9 @@ export async function loadMatchPages(game: Game, request: PageRequest) {
     const sort = path === "past" ? "-scheduled_at" : "begin_at";
     // Keep live scores and newly completed results fresh; older history and
     // advance schedules do not need an identical once-per-minute budget.
-    const revalidate = path === "upcoming" ? 300 : path === "past" && number > 1 ? 600 : 60;
+    const revalidate = path === "upcoming" ? 300 : path === "past" ? (number > 1 ? 600 : 120) : 60;
     const result = await request(`${game}/matches/${path}?sort=${sort}&per_page=100&page=${number}`, revalidate);
-    if (!Array.isArray(result.data)) complete = false;
+    if (result.stale || !Array.isArray(result.data)) complete = false;
     return { matches: Array.isArray(result.data) ? result.data : [], status, sourceDate: result.sourceDate, revalidate };
   }
   const [running, upcoming, past] = await Promise.all([

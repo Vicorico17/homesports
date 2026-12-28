@@ -1,6 +1,4 @@
 import { getMatches } from "@/lib/matches";
-import { panda } from "@/lib/pandascore";
-import { recentForm, formWinChances, type FormMatch } from "@/lib/match-preview";
 import { eligible } from "@/lib/predictions";
 
 export async function GET(request:Request) {
@@ -15,14 +13,7 @@ export async function GET(request:Request) {
     const f=ids.has(m.id) && eligible(m,now);
     return f?[f]:[];
   });
-  const teams=new Set(fixtures.flatMap(f=>[f.a,f.b]));
-  const histories=new Map<number,FormMatch[]>();
-  await Promise.all([...teams].map(async id=>{
-    const rows=await panda<FormMatch[]>("teams/"+id+"/matches?filter[status]=finished&sort=-end_at&per_page=100",300);
-    if(Array.isArray(rows)) histories.set(id,rows);
-  }));
   return Response.json(Object.fromEntries(fixtures.map(f=>{
-    const form=(id:number)=>recentForm(histories.get(id)??[],id,game,now,f.match);
-    return [f.match,{a:f.a,b:f.b,values:formWinChances(form(f.a),form(f.b))}];
+    return [f.match,{a:f.a,b:f.b,values:feed.matches.find(m=>m.id===f.match)?.formEstimate??null}];
   })),{headers:{"Cache-Control":"public, max-age=120, s-maxage=300"}});
 }
