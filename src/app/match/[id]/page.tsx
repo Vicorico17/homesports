@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { GridBreakdown } from "@/components/grid-breakdown";
 import { priorMeetings } from '@/lib/prior-meetings';
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -44,5 +46,5 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   const meetings = histories.some(Array.isArray) && Number.isFinite(meetingCutoff)
     ? priorMeetings(histories.flatMap(history => Array.isArray(history) ? history : []), match.opponents.map(team => team.id ?? -1), game, meetingCutoff, match.id)
     : null;
-  return <MatchPreview meetings={meetings} match={match} game={game} forms={forms} chances={chances} sourceStatus={raw.status} rosters={rosters} />;
+  return <MatchPreview breakdown={confirmed && ["running","finished"].includes(raw.status) ? <Suspense fallback={null}><GridBreakdown match={match} game={game} /></Suspense> : null} meetings={meetings} match={match} game={game} forms={forms} chances={chances} sourceStatus={raw.status} rosters={rosters} />;
 }

@@ -1,5 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {pickStats,type Board} from "./predictions.ts";
+test("streaks ignore pending and void picks and reset on a miss",()=>{
+  const results=["correct","correct","missed","correct","void","pending","correct","correct"];
+  const rows=results.map((outcome,kickoff)=>({outcome,kickoff})).reverse() as Board["mine"];
+  assert.deepEqual(pickStats(rows),{current:3,best:3,played:6,accuracy:83});
+  assert.equal(pickStats([]).accuracy,0);
+});
 import { eligible } from "./predictions.ts";
 import type { Match } from "./matches";
 

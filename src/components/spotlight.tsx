@@ -1,3 +1,4 @@
+import {QuickPicks,type usePicks} from "./quick-picks";
 import Link from "next/link";
 import { useState } from "react";
 import type { MatchFeed } from "@/lib/matches";
@@ -6,7 +7,7 @@ import { recentResults, spotlight } from "@/lib/dashboard";
 import { startsIn, timeLabel } from "@/lib/matchboard-time";
 import { MatchStreamLinks } from "./match-stream-links";
 
-export function Spotlight({feed, now}: {feed: MatchFeed; now: number | null}) {
+export function Spotlight({feed, now,picks}: {picks:ReturnType<typeof usePicks>;feed: MatchFeed; now: number | null}) {
   const [scores, setScores] = useState(false);
   const match = spotlight(feed.matches);
   const recent = recentResults(feed.matches);
@@ -15,12 +16,12 @@ export function Spotlight({feed, now}: {feed: MatchFeed; now: number | null}) {
   const live = match.status === "running";
   return <section className="highlights" aria-label="Match highlights">
     <div className="duel">
-      <div className="duel-meta"><strong>{live ? "● LIVE NOW" : "UP NEXT"}</strong><span>{match.league} · BO{match.bestOf}</span></div>
+      <div className="duel-meta"><strong>{live ? "● LIVE NOW" : now && Date.parse(match.beginAt)-now>86400000?"NEXT FIXTURE":"UP NEXT"}</strong><span>{match.league} · BO{match.bestOf}</span></div>
       <h1>{match.opponents.map((team,i) => <span key={i}>
         {team.imageUrl ? <img src={team.imageUrl} alt="" /> : <b>{team.name[0]}</b>}
         {team.name}
       </span>)}<em>{live ? match.opponents.map(t => t.score ?? "–").join(" : ") : "VS"}</em></h1>
-      <div className="duel-actions">
+      <QuickPicks state={picks} match={match} hero/><div className="duel-actions">
         <span>{timeLabel(match.beginAt, match.status, now !== null)}{!live && now !== null && " · " + startsIn(match.beginAt,now)}</span>
         <Link prefetch={false} href={"/match/"+match.id+"?game="+feed.game}>Match preview ↗</Link>
       </div>

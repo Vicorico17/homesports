@@ -65,3 +65,9 @@
   .picks .jump-ranks{width:100%}
   .picks article small{font-size:11px}
 }
+.pick-filters{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px}
+.pick-filters :is(input,select){min-width:0;width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:inherit;padding:0 12px;font:inherit;font-size:16px;color-scheme:dark}
+.pick-filters :focus-visible{outline:2px solid var(--lime)}
+.pick-count{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px;min-height:44px}
+.picks .pick-count button{background:transparent;color:var(--lime)}
+@media(max-width:900px){.pick-filters{grid-template-columns:1fr auto}.pick-filters input{grid-column:1/-1}}

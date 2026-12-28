@@ -80,7 +80,7 @@ export function FavoriteTeams({favorites,feed,only,onFilter}:{favorites:ReturnTy
   return <div className="saved-teams">
     <button type="button" disabled={!ids.length} aria-pressed={only} onClick={()=>onFilter(!only)}>♥ Following ({ids.length})</button>
     {ids.length ? <details>
-      <summary>Manage teams, alerts & calendars</summary>
+      <summary>10-min alerts & calendars</summary>
       <Reminders feed={feed} keys={keys}/>
       {ids.map(id=><div key={id} className="saved-team">
         <strong>{names.get(id) || "Team #"+id}</strong>
@@ -88,7 +88,7 @@ export function FavoriteTeams({favorites,feed,only,onFilter}:{favorites:ReturnTy
         <button type="button" onClick={()=>toggle(id)}>Remove</button>
       </div>)}
       <p>Teams are saved in this browser. Calendars include scheduled matches available in the current feed.</p>
-    </details> : <span>Tap ♡ next to a team to save it here.</span>}
+    </details> : <span>Tap ♡ for team alerts and calendars.</span>}
     {error && <span role="alert">{error}</span>}
   </div>;
 }

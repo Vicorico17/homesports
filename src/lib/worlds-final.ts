@@ -5,7 +5,7 @@ import { isWorlds2026Match } from "./worlds.ts";
 export type FinalPlayer = { details?: StatGroup; id: string; name: string; kills?: number; deaths?: number; assists?: number; netWorth?: number; champion?: string; damage?: number; vision?: number; goldEarned?: number };
 export type FinalTeam = { details?: StatGroup; id: string; name: string; score?: number; won?: boolean; kills?: number; deaths?: number; assists?: number; netWorth?: number; players: FinalPlayer[]; objectives: { name: string; count: number }[] };
 export type FinalGame = { details?: StatGroup; id: string; number: number; started: boolean; finished: boolean; seconds?: number; teams: FinalTeam[] };
-export type FinalState = { details?: StatGroup; id: string; started: boolean; finished: boolean; updatedAt?: string; teams: FinalTeam[]; games: FinalGame[] };
+export type FinalState = { titleCode?: string; details?: StatGroup; id: string; started: boolean; finished: boolean; updatedAt?: string; teams: FinalTeam[]; games: FinalGame[] };
 export type FinalFeed = { coverage?: "full" | "basic"; status: "ready" | "not-configured" | "unavailable" | "pending"; state: FinalState | null; fetchedAt: string | null };
 
 export function findWorldsFinal(matches: Match[]) {
@@ -53,6 +53,7 @@ export function normalizeFinalState(value: unknown): FinalState | null {
   if (teams.some(team => !team.id) || teams[0].id === teams[1].id) return null;
   return {
     details: snapshotDetails(state, ["teams", "games", "started", "finished", "updatedAt", "title"], names),
+    titleCode: string(row(state.title).nameShortened),
     id: String(state.id), started: state.started === true, finished: state.finished === true,
     updatedAt: typeof state.updatedAt === "string" && Number.isFinite(Date.parse(state.updatedAt)) ? state.updatedAt : undefined,
     teams,

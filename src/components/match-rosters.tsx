@@ -34,7 +34,13 @@ function Player({ player, game }: { player: RosterPlayer; game: Game }) {
 export function MatchRosters({ teams, rosters, game }: { teams: Match["opponents"]; rosters: RosterSnapshot[]; game: Game }) {
   return <section className="match-rosters" aria-labelledby="match-rosters-title">
     <h2 id="match-rosters-title">Team rosters</h2>
-    <p>Tournament squads published by PandaScore, not confirmed match starters. Current team rosters are never substituted for missing tournament data.</p>
+    <p>PandaScore tournament squads. Starting lineups may change.</p>
+    {game==="lol" && teams.length===2 && rosters[0]?.players.length>0 && rosters[1]?.players.length>0 && <details className="role-compare"><summary>Compare players by role</summary>
+      <table><thead><tr><th>{teams[0].name}</th><th>Role</th><th>{teams[1].name}</th></tr></thead>
+      <tbody>{Object.entries(roles).map(([role,info])=>{
+        const names=rosters.slice(0,2).map(r=>r.players.filter(p=>playerRole(p)===role).map(p=>(p.nickname||p.name||"TBA")+(isSub(p)?" (sub)":"")).join(", ")||"—");
+        return <tr key={role}><td>{names[0]}</td><th>{info.label}</th><td>{names[1]}</td></tr>
+      })}</tbody></table></details>}
     <div className="match-rosters-grid">{[0, 1].map(index => {
       const team = teams[index];
       const roster = rosters[index];
@@ -45,7 +51,7 @@ export function MatchRosters({ teams, rosters, game }: { teams: Match["opponents
       });
       return <div className="match-roster-team" key={index}>
         <h3><WorldsTeam team={team ?? { name: "Team to be announced" }} game={game} /></h3>
-        {players.length ? <ul>{players.map(player => <Player key={player.id} player={player} game={game} />)}</ul> : <p>{team?.id == null ? "Players will appear once the team is confirmed." : "The provider has not supplied a usable roster for this team and tournament."}</p>}
+        {players.length ? <ul>{players.map(player => <Player key={player.id} player={player} game={game} />)}</ul> : <p>{team?.id == null ? "Players will appear once the team is confirmed." : "Tournament roster unavailable."}</p>}
         {roster?.omitted ? <p>Some entries were omitted because their identity or team membership could not be resolved.</p> : null}
         {roster?.sourceDate && <small>Provider response: {new Date(roster.sourceDate).toISOString().slice(0, 16).replace("T", " ")} UTC. This is not a lineup confirmation time.</small>}
       </div>;

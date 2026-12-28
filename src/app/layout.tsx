@@ -18,6 +18,8 @@ import "./play.css";
 import "./match-preview.css";
 import "./match-information.css";
 import "./dashboard.css";
+import "./matchday.css";
+import {MobileNav} from "@/components/mobile-nav";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import { siteOrigin } from "@/lib/agent-access";
@@ -50,7 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         {children}
-        <Analytics />
+        <MobileNav/><Analytics />
         <footer className="legal-footer">
           <div className="grid-attribution">
             <a className="grid-attribution-link" href="https://grid.gg/riot-open-access/">

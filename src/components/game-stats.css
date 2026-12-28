@@ -1,0 +1,11 @@
+.grid-breakdown,.game-stats{min-width:0;max-width:100%;margin:16px 0}
+.grid-breakdown summary{padding:14px;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.stats-scroll{overflow:auto;margin:12px 0;border-radius:10px;border:1px solid var(--line)}
+.stats-scroll table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.stats-scroll :is(td,th,caption){padding:10px 12px;text-align:right;white-space:nowrap}
+.stats-scroll caption,.stats-scroll th:first-child{text-align:left;position:sticky;left:0;background:#191e19}
+.stats-scroll thead th,.stats-scroll caption{background:#242b22;color:#e3eadc;font-weight:600}
+.stats-scroll :is(td,th){border-bottom:1px solid var(--line)}
+.stats-scroll small{display:block;color:var(--lime)}
+.stats-scroll tr:hover td{background:#243022}
+.game-stats p,.grid-breakdown p{font-size:13px;color:var(--dim);line-height:1.5}

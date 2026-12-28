@@ -16,6 +16,17 @@ export function votingWindow(f:Fixture, stored:Board["deadlines"][number] | unde
   return {deadline, changed, closed, rescheduled:deadline < f.kickoff};
 }
 
+export function pickStats(rows:Board["mine"]) {
+  let current=0,best=0,played=0,wins=0;
+  for(const row of [...rows].sort((a,b)=>a.kickoff-b.kickoff || a.match-b.match)){
+    if(row.outcome==="pending" || row.outcome==="void")continue;
+    played++;
+    if(row.outcome==="correct"){wins++;current++}else current=0;
+    best=Math.max(best,current);
+  }
+  return {current,best,played,accuracy:played?Math.round(100*wins/played):0};
+}
+
 export function voteShare(a:number,b:number) {
   if(a+b===0) return null;
   const left = Math.round(100*a/(a+b));
