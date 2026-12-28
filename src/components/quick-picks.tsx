@@ -69,6 +69,6 @@ export function QuickPicks({match,state,hero=false}:{match:Match;state:ReturnTyp
       {chosen && <SharePick f={f} team={chosen} game={game}/>}</div>
       <div className="vote-row">{[f.a,f.b].map((id,i)=><button key={id} disabled={!!busy} aria-pressed={chosen===id} onClick={()=>pick(f.match,id)}>{i?f.away:f.home}</button>)}</div>
       {fans && <small>Fan picks ({counts[0]+counts[1]}) &nbsp; {fans[0]}% / {fans[1]}%</small>}
-    </>:<a href={"/predictions?game="+game}>{closed?"Picks closed":"Community picks"}</a>)}
+    </>:null)}
   </div>;
 }

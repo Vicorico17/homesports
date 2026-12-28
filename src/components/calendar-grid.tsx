@@ -43,6 +43,7 @@ export function CalendarGrid({ matches, generatedAt, game = "lol" }: { matches: 
   }
   return <main className="calendar-page">
     <header><Link href={prefix || "/"}>← {game === "valorant" ? "Valorant" : "LoL"} match board</Link><span>HOME<span>SPORTS</span> SCHEDULE</span></header>
+    <nav className="match-tabs match-views" aria-label="Match views"><Link href={prefix||"/"}>All matches</Link><Link href={prefix+"/live"}>Live</Link><Link className="selected" aria-current="page" href={prefix+"/calendar"}>Calendar</Link></nav>
     <h1>{new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: local ? undefined : "UTC" }).format(first)}</h1>
     <nav className="month-list" aria-label="Schedule months">{[...new Set([current,...months])].sort((a,b)=>a-b).map(id=><button key={id} className={selected === id ? "selected" : ""} aria-pressed={selected === id} onClick={()=>choose(id)}>{new Date(Date.UTC(Math.floor(id/12),id%12,1)).toLocaleDateString("en",{month:"short",year:"numeric",timeZone:"UTC"})}</button>)}</nav>
     <p className="calendar-timezone" role="status">{count} {count === 1 ? "fixture" : "fixtures"} · {local ? Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll("_", " ") : "UTC"}</p>
